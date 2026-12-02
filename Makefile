@@ -25,8 +25,9 @@ SCHEDULER_TEST_SOURCES := \
 	src/scheduler.cpp
 
 BENCHMARK_SOURCES := \
-	tools/scheduler_benchmark.cpp \
-	src/scheduler.cpp
+	tools/scheduling_benchmark.cpp \
+	src/scheduler.cpp \
+	src/evaluation.cpp
 
 .PHONY: all help test test-input-graph test-scheduler benchmark sanitize clean
 
@@ -55,7 +56,7 @@ $(BUILD_DIR)/scheduler_tests: $(SCHEDULER_TEST_SOURCES) | $(BUILD_DIR)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(SCHEDULER_TEST_SOURCES) $(LDFLAGS) -o $@
 
 $(BUILD_DIR)/scheduler_benchmark: $(BENCHMARK_SOURCES) | $(BUILD_DIR)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(BENCHMARK_SOURCES) $(LDFLAGS) -o $@
+	$(CXX) $(CPPFLAGS) -DUSE_SHARED_EVALUATOR $(CXXFLAGS) $(BENCHMARK_SOURCES) $(LDFLAGS) -o $@
 
 test-input-graph: $(BUILD_DIR)/input_graph_tests
 	./$(BUILD_DIR)/input_graph_tests

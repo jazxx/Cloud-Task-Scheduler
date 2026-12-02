@@ -21,3 +21,7 @@ build/
 *.tmp
 *.log
 *~
+
+# Python cache created by the optional WfCommons converter
+__pycache__/
+*.pyc

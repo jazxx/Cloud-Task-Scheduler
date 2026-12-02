@@ -294,6 +294,17 @@ int main() {
                                "cannot fit on any available server");
     });
     runTest("100-task dependency graph", testLargeGraph);
+    runTest("converted WfCommons CSV compatibility", [] {
+        const std::vector<Task> tasks =
+            loadTasks("tests/data/wfcommons/expected_tasks.csv");
+        const std::vector<Server> servers =
+            loadServers("tests/data/wfcommons/expected_servers.csv");
+        validateInput(tasks, servers);
+        const DependencyGraph graph = buildDependencyGraph(tasks);
+        validateGraph(tasks, graph);
+        expect(topologicalSort(graph) == std::vector<std::size_t>({0, 1}),
+               "converted WfCommons dependency order is incorrect");
+    });
 
     runTest("valid independent schedule evaluation", testValidEvaluation);
     runTest("half-open resource interval evaluation", testHalfOpenResourceReuse);

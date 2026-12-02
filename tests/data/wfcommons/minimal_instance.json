@@ -1,0 +1,43 @@
+{
+  "name": "minimal-montage-style-instance",
+  "schemaVersion": "1.6",
+  "workflow": {
+    "specification": {
+      "tasks": [
+        {
+          "id": "project_1",
+          "parents": [],
+          "children": ["merge_1"]
+        },
+        {
+          "id": "merge_1",
+          "parents": ["project_1"],
+          "children": []
+        }
+      ]
+    },
+    "execution": {
+      "tasks": [
+        {
+          "id": "project_1",
+          "runtimeInSeconds": 0,
+          "coreCount": 1,
+          "memoryInBytes": 1073741824
+        },
+        {
+          "id": "merge_1",
+          "runtimeInSeconds": 3.1,
+          "coreCount": 2,
+          "memoryInBytes": 2147483648
+        }
+      ],
+      "machines": [
+        {
+          "nodeName": "compute_1",
+          "cpu": {"coreCount": 8},
+          "memoryInBytes": 17179869184
+        }
+      ]
+    }
+  }
+}

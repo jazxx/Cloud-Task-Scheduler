@@ -19,6 +19,6 @@ joins, simultaneous completions, both resource limits, CSV ordering with
 shuffled storage, strict blocking, impossible tasks, no progress, time
 overflow, empty scheduling, and repeated 100- and 5,000-task schedules.
 
-A temporary integrated build linked the input, graph, CLI, output, and
-evaluator from `origin/feature/yasmein-input-graph`. The sample CSVs
-produced a feasible five-task schedule with makespan 12 for each policy.
+The final merged application links these scheduler components with the input, graph, CLI,
+output, and shared evaluator. Complete workflow results and four automated CLI cases are
+recorded in `docs/integration_verification.md`.

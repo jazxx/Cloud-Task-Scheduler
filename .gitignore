@@ -1,0 +1,23 @@
+# Compiled applications and object files
+cloud_scheduler
+*.o
+*.out
+
+# Project build directories
+build/
+
+# Sanitizer, coverage, and profiling output
+*.dSYM/
+*.gcda
+*.gcno
+*.profraw
+
+# Editor and operating-system metadata
+.DS_Store
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+*~

@@ -29,7 +29,7 @@ BENCHMARK_SOURCES := \
 	src/scheduler.cpp \
 	src/evaluation.cpp
 
-.PHONY: all help test test-input-graph test-scheduler benchmark sanitize clean
+.PHONY: all help test test-input-graph test-scheduler test-cli benchmark sanitize clean
 
 all: $(APP)
 
@@ -39,6 +39,7 @@ help:
 	@echo "  test              Run all component tests"
 	@echo "  test-input-graph  Run input, graph, and evaluator tests"
 	@echo "  test-scheduler    Run FIFO and priority scheduler tests"
+	@echo "  test-cli          Run complete command-line integration tests"
 	@echo "  benchmark         Build and run the comparison benchmark"
 	@echo "  sanitize          Clean, rebuild, and test with ASan/UBSan"
 	@echo "  clean             Remove generated build products"
@@ -64,7 +65,10 @@ test-input-graph: $(BUILD_DIR)/input_graph_tests
 test-scheduler: $(BUILD_DIR)/scheduler_tests
 	./$(BUILD_DIR)/scheduler_tests
 
-test: test-input-graph test-scheduler
+test-cli: $(APP)
+	sh tests/cli_integration_test.sh
+
+test: test-input-graph test-scheduler test-cli
 
 benchmark: $(BUILD_DIR)/scheduler_benchmark
 	./$(BUILD_DIR)/scheduler_benchmark

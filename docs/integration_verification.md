@@ -1,75 +1,65 @@
-# Integration Verification
+# Final Integration Verification
 
 Date: December 2, 2026
 
-This verification combines the input/graph branch with scheduler integration commit
-`895bd18` from `feature/shared-interface`.
+The final verification was performed from a clean branch based on merged `main` commit
+`a328e8353edc819fbb8dd25b8dc3728ab04121b7`, which contains Ayham's scheduler PR #1 and
+Yasmein's input/graph/evaluator PR #2.
 
 ## Environment
 
-- Platform: Apple arm64 macOS
-- Compiler: Apple Clang 17.0.0, invoked through `c++`/`g++`
+- Hardware: Apple M2, 8 CPU cores, 16 GB memory
+- Platform: arm64 macOS 26.3
+- Compiler: Apple Clang 17.0.0 (`clang-1700.6.4.2`)
 - C++ standard: C++17
 
-## Standard build and tests
-
-Command:
+## Standard build and automated tests
 
 ```bash
-make clean
-make all test benchmark
+make clean all test benchmark
 ```
 
 Results:
 
-- Application compiled successfully.
+- Application compiled successfully with no warnings.
 - Input/graph/evaluator tests: 34 passed, 0 failed.
 - Scheduler tests: 23 passed, 0 failed.
-- Combined total: 57 passed, 0 failed.
-- Compiler warnings: none.
-- Benchmark: completed successfully with the shared evaluator enabled for every schedule.
+- Complete CLI integration tests: 4 passed, 0 failed.
+- Combined total: 61 passed, 0 failed.
+- Benchmark completed with every schedule accepted by the shared evaluator.
 
-Measured benchmark output from this run:
+The CLI integration cases exercise the complete application rather than isolated
+components:
 
-| Tasks | Algorithm | Mean runtime (microseconds) | Sample SD (microseconds) | Makespan |
-| ---: | --- | ---: | ---: | ---: |
-| 500 | FIFO | 49.07 | 12.96 | 5692 |
-| 500 | LPT | 92.43 | 20.49 | 5717 |
-| 2500 | FIFO | 234.45 | 33.78 | 26616 |
-| 2500 | LPT | 490.00 | 69.15 | 26605 |
-| 10000 | FIFO | 639.01 | 48.31 | 107099 |
-| 10000 | LPT | 1454.39 | 99.93 | 107609 |
+| Test | Algorithm or feature | Expected result | Actual result | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| Standard five-task sample | FIFO and LPT complete workflow | Both valid; 5/5 tasks; makespan 12 | Both valid; 5/5 tasks; makespan 12 | Pass |
+| Priority comparison sample | FIFO and LPT ordering | FIFO makespan 6; LPT makespan 4 | FIFO 6; LPT 4; both valid | Pass |
+| Missing task file | File error handling | Nonzero exit and filename-specific error | Rejected with `unable to open task file` | Pass |
+| Unknown algorithm | Command-line validation | Nonzero exit, error, and usage | Rejected with algorithm error and usage | Pass |
 
-Timing values are measured observations for this run, not theoretical guarantees.
+## Final benchmark results
 
-## Sanitizer build
+| Tasks | Algorithm | Mean runtime (µs) | Sample SD (µs) | Makespan |
+| ---: | :--- | ---: | ---: | ---: |
+| 500 | FIFO | 37.46 | 10.92 | 5,692 |
+| 500 | LPT | 72.27 | 16.61 | 5,717 |
+| 2,500 | FIFO | 218.72 | 29.23 | 26,616 |
+| 2,500 | LPT | 443.54 | 43.14 | 26,605 |
+| 10,000 | FIFO | 635.40 | 35.67 | 107,099 |
+| 10,000 | LPT | 1,467.88 | 78.67 | 107,609 |
 
-Command:
+Timing values are measurements from this run, not theoretical guarantees. Full generation
+and measurement details are in `docs/experimental_results.md`.
 
-```bash
-make sanitize
-```
-
-Results:
-
-- Application compiled with AddressSanitizer and UndefinedBehaviorSanitizer.
-- Input/graph/evaluator tests: 34 passed, 0 failed.
-- Scheduler tests: 23 passed, 0 failed.
-- Combined total: 57 passed, 0 failed.
-- Sanitizer failures: none.
-- Compiler warnings: none.
-
-## Command-line sample
-
-Command:
+## Demonstration 1: dependency-aware workflow
 
 ```bash
 ./cloud_scheduler data/samples/sample_tasks.csv \
   data/samples/sample_servers.csv --algorithm both
 ```
 
-Both FIFO and Priority LPT produced independently valid five-task schedules. Both used
-the expected assignment and timing:
+Both strategies produced this valid five-task schedule:
 
 | Task | Server | Start | Finish |
 | --- | --- | ---: | ---: |
@@ -79,12 +69,36 @@ the expected assignment and timing:
 | T4 | S2 | 4 | 6 |
 | T5 | S1 | 9 | 12 |
 
-Both algorithms reported a makespan of 12 time units and scheduled 5 out of 5 tasks.
+Both scheduled 5/5 tasks with makespan 12.
 
-## Integration correction
+## Demonstration 2: FIFO and LPT tradeoff
 
-The benchmark target originally named the nonexistent
-`tools/scheduler_benchmark.cpp`. The actual source is
-`tools/scheduling_benchmark.cpp`. The target now also links `src/evaluation.cpp` and
-defines `USE_SHARED_EVALUATOR`, so each generated schedule is independently validated by
-the shared evaluator.
+```bash
+./cloud_scheduler data/samples/priority_demo_tasks.csv \
+  data/samples/priority_demo_servers.csv --algorithm both
+```
+
+FIFO preserves input order and schedules `T1` and `T2` first. The four-unit `T3` starts at
+time 2, producing makespan 6. LPT schedules `T3` first, then uses the second server for
+`T1` and `T2`, producing makespan 4. Both schedules pass the independent evaluator.
+
+| Algorithm | First assignments | Makespan |
+| --- | --- | ---: |
+| FIFO | T1→S1 and T2→S2 | 6 |
+| Priority LPT | T3→S1 and T1→S2 | 4 |
+
+## Sanitizer verification
+
+```bash
+make sanitize
+```
+
+The sanitizer target rebuilt the complete application and all three test layers with
+AddressSanitizer and UndefinedBehaviorSanitizer. The run completed with 61 passed, 0
+failed, no sanitizer diagnostics, and no compiler warnings.
+
+## Integration correction retained
+
+The benchmark target uses the actual source `tools/scheduling_benchmark.cpp`, links
+`src/evaluation.cpp`, and defines `USE_SHARED_EVALUATOR`. Scheduler behavior is unchanged;
+the shared evaluator independently checks every generated schedule.

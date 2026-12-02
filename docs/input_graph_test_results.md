@@ -55,5 +55,6 @@ The WfCommons converter was executed against the committed minimal fixture. Its 
 server CSV files matched the committed expected files exactly.
 
 A smoke conversion of `montage-chameleon-2mass-10d-001.json` produced 4,846 task records
-and 5 server records. This validates conversion only; final scheduling benchmarks belong
-to the integrated experiment workstream.
+and 5 server records. This validates the optional conversion path. The final integrated
+scheduling comparison uses the deterministic generator documented in
+`docs/experimental_results.md`.
